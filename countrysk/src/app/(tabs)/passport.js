@@ -1,6 +1,7 @@
-import { View, Text, Button, TextInput, Image, Pressable } from "react-native";
-import { auth } from "../../../firebaseConfig";
+import { View, Text, Button, TextInput, Image, Pressable, Alert } from "react-native";
+import { auth, db } from "../../../firebaseConfig";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { doc, setDoc, getDoc } from "firebase/firestore";
 import { useState } from "react";
 import * as ImagePicker from 'expo-image-picker';
 
@@ -9,6 +10,9 @@ export default function Passport() {
     const [password, setPassword] = useState("");
     const [user, setUser] = useState(null);
     const [image, setImage] = useState(null);
+    const [pageState, setPageState] = useState("signIn");
+    const [username, setUsername] = useState("");
+    const [profileUsername, setProfileUsername] = useState("");
 
     const pickImage = async () => {
 
@@ -20,7 +24,7 @@ export default function Passport() {
         }
 
         let result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images', 'videos'],
+            mediaTypes: ['images'],
             allowsEditing: true,
             aspect: [1, 1],
             quality: 1,
@@ -31,39 +35,115 @@ export default function Passport() {
         }
     };
 
-    function handleSignUp() {
-        createUserWithEmailAndPassword(auth, email, password)
-            .then((userCredential) => {
-
-                const user = userCredential.user;
-                setUser(user);
-
-            })
-            .catch((error) => {
-                const errorCode = error.code;
-                const errorMessage = error.message;
-
+    async function handleSignUp() {
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+            await setDoc(doc(db, "users", user.uid), {
+                id: user.uid,
+                email: user.email,
+                username: username,
+                createdAt: new Date(),
+                visitedCountries: [],
             });
-    }
-    function handleSignIn() {
-        signInWithEmailAndPassword(auth, email, password)
-            .then((userCredential) => {
-                const user = userCredential.user;
-                setUser(user);
-            })
-            .catch((error) => {
-                const errorCode = error.code;
-                const errorMessage = error.message;
-            });
-    }
-    function handleSignOut() {
-        auth.signOut().then(() => {
+            setUser(user);
+            setProfileUsername(username);
+            setPageState("signedIn");
+            setEmail("");
+            setPassword("");
+            setUsername("");
 
-            setUser(null);
-        }).catch((error) => {
+        } catch (error) {
             const errorCode = error.code;
             const errorMessage = error.message;
-        });
+            Alert.alert('Error', errorMessage);
+        };
+    }
+    async function handleSignIn() {
+        try {
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+            const userDoc = await getDoc(doc(db, "users", user.uid));
+
+            if (userDoc.exists()) {
+                setProfileUsername(userDoc.data().username);
+            }
+            setUser(user);
+            setEmail("");
+            setPassword("");
+            setUsername("");
+        } catch (error) {
+            const errorCode = error.code;
+            const errorMessage = error.message;
+            Alert.alert('Error', errorMessage);
+        }
+    }
+
+    function handleSignOut() {
+        Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
+            { text: 'Cancel', style: 'cancel' },
+            {
+                text: 'Sign Out', onPress: () => {
+                    auth.signOut().then(() => {
+                        setUser(null);
+                        setEmail("");
+                        setPassword("");
+                    }).catch((error) => {
+                        const errorCode = error.code;
+                        const errorMessage = error.message;
+                        Alert.alert('Error', errorMessage);
+                    });
+                }
+            }
+        ]);
+    }
+
+    if (!user) {
+        if (pageState === "signIn") {
+            return (
+                <View style={styles.container}>
+                    <Text>Please sign up or sign in to continue.</Text>
+                    <TextInput
+                        placeholder="Email"
+                        value={email}
+                        onChangeText={setEmail}
+                    />
+                    <TextInput
+                        placeholder="Password"
+                        value={password}
+                        onChangeText={setPassword}
+                        secureTextEntry
+                    />
+                    <Button title="Sign Up" onPress={() => setPageState("signUp")} />
+                    <Button title="Log in" onPress={handleSignIn} />
+                </View>
+            );
+        }
+        else if (pageState === "signUp") {
+            return (
+                <View style={styles.container}>
+                    <Text>Please sign up or sign in to continue.</Text>
+                    <TextInput
+                        placeholder="Email"
+                        value={email}
+                        onChangeText={setEmail}
+                    />
+                    <TextInput
+                        placeholder="Password"
+                        value={password}
+                        onChangeText={setPassword}
+                        secureTextEntry
+                    />
+                    <TextInput
+                        placeholder="Username"
+                        value={username}
+                        onChangeText={setUsername}
+                    />
+                    <Button title="Sign In" onPress={() => setPageState("signIn")} />
+                    <Button title="Register" onPress={handleSignUp} />
+                </View>
+            );
+        }
     }
 
     return (
@@ -75,28 +155,10 @@ export default function Passport() {
                     <Image source={require('../../../assets/images/Portrait_Placeholder.png')} style={styles.image} />
                 )}
             </Pressable>
-            {user ? (
-                <Text>Welcome, {user.email}!</Text>
-            ) : (
-                <Text>Please sign up to continue.</Text>
-            )}
-            <TextInput
-                placeholder="Email"
-                value={email}
-                onChangeText={setEmail}
-            />
-            <TextInput
-                placeholder="Password"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-            />
-            {/* <Button title="Sign Up" onPress={handleSignUp} /> */}
-            <Button title="Sign In" onPress={handleSignIn} />
+            <Text>Welcome, {profileUsername}!</Text>
             <Button title="Sign Out" onPress={handleSignOut} />
         </View>
     );
-
 }
 
 const styles = {
