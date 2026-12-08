@@ -4,7 +4,7 @@ import { FlatList, ActivityIndicator, View, Text, StyleSheet } from "react-nativ
 import { fetchCountries } from "../api/fetchCountries";
 import CountryStamp from "../../components/CountryStamp";
 
-const VISITED = ["Taiwan", "Canada"];
+const VISITED = ["Taiwan", "France","Autriche","Belgique","Corée du Sud"];
 
 export default function Stamps() {
   const [countries, setCountries] = useState([]);

@@ -1,66 +1,50 @@
-import { Text, Image, StyleSheet, View, ScrollView } from "react-native";
+import { Text, Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import CountryMap from "./CountryMap";
 
 export default function DetailsCountry({ country }) {
-  if (!country) return null;
-
-  const capital = country.capitals?.[0]?.name;
-  const description = country.descriptions?.long;
+  const capital = country.capitals[0].name;
+  const description = country.descriptions.long;
   const population = country.population;
-  const flagUrl = country.flag?.url_png;
-  const countryName = country.names?.common;
-  const languages = country.languages?.map((l) => l.name).join(", ");
+  const flagUrl = country.flag.url_png;
+  const countryName = country.names.common;
+  const languages = country.languages.map((l) => l.name).join(", ");
   const government = country.government_type;
-  const continent = Array.isArray(country.continents)
-    ? country.continents
-        .map((c) => (typeof c === "string" ? c : c?.name))
-        .filter(Boolean)
-        .join(", ")
-    : "";
+  const continent = country.continents.map((c) => c.name).join(", ");
+  
 
   const router = useRouter();
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <View style={styles.container}>
       <View style={styles.stamp}>
         {flagUrl && <Image source={{ uri: flagUrl }} style={styles.flag} />}
-
+        
         {countryName && (
           <Text style={styles.name}>{countryName.toUpperCase()}</Text>
         )}
-
+        
         {capital && <Text style={styles.detail}>Capital: {capital}</Text>}
-
-        {typeof population === "number" && (
+        
+        {population && (
           <Text style={styles.population}>
             Population : {population.toLocaleString()}
           </Text>
         )}
 
         {description && <Text style={styles.description}>{description}</Text>}
-
-        <View style={styles.pillsContainer}>
-          {languages && (
-            <View style={styles.pill}>
-              <Text style={styles.pillText}>Language: {languages}</Text>
-            </View>
-          )}
-          {government && (
-            <View style={styles.pill}>
-              <Text style={styles.pillText}>Government: {government}</Text>
-            </View>
-          )}
-          {continent && (
-            <View style={styles.pill}>
-              <Text style={styles.pillText}>Continent: {continent}</Text>
-            </View>
-          )}
-        </View>
-
-        <CountryMap country={country} />
+        {languages && (
+          <Text style={styles.detail}>Language(s): {languages}</Text>
+        )}
+        {government && (
+          <Text style={styles.detail}>Government: {government}</Text>
+        )}
+        {continent && (
+          <Text style={styles.detail}>Continent: {continent}</Text>
+        )}
+        
+  
       </View>
-    </ScrollView>
+    </View>
   );
 }
 
@@ -68,8 +52,6 @@ const styles = StyleSheet.create({
   container: {
     marginTop: 80,
     padding: 10,
-    paddingBottom: 40,
-    alignItems: "center",
   },
   stamp: {
     borderWidth: 3,
@@ -77,10 +59,10 @@ const styles = StyleSheet.create({
     borderColor: "#b22222",
     borderRadius: 10,
     padding: 20,
-    width: "100%",
     maxWidth: 400,
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent : "center",
+    
   },
   flag: {
     width: 120,
@@ -99,7 +81,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#666",
     marginBottom: 4,
-    textAlign: "center",
   },
   population: {
     fontSize: 14,
@@ -111,29 +92,5 @@ const styles = StyleSheet.create({
     color: "#444",
     textAlign: "center",
     marginTop: 8,
-    marginBottom: 8,
-  },
-  pillsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    gap: 10,
-    marginTop: 8,
-    marginBottom: 8,
-  },
-  pill: {
-    backgroundColor: "#f3e8e8",
-    borderWidth: 1,
-    borderColor: "#b22222",
-    borderRadius: 999,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    maxWidth: "100%",
-  },
-  pillText: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#000000",
-    textAlign: "center",
   },
 });
