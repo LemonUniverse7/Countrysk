@@ -38,6 +38,10 @@ export default function DetailsCountry({ country }) {
         {government && (
           <Text style={styles.detail}>Government: {government}</Text>
         )}
+        {continent && (
+          <Text style={styles.detail}>Continent: {continent}</Text>
+        )}
+        
   
       </View>
     </View>
