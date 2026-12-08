@@ -79,23 +79,26 @@ export default function Passport() {
         }
     }
 
-    function handleSignOut() {
-        Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-            { text: 'Cancel', style: 'cancel' },
-            {
-                text: 'Sign Out', onPress: () => {
-                    auth.signOut().then(() => {
-                        setUser(null);
-                        setEmail("");
-                        setPassword("");
-                    }).catch((error) => {
-                        const errorCode = error.code;
-                        const errorMessage = error.message;
-                        Alert.alert('Error', errorMessage);
-                    });
+    async function handleSignOut() {
+        try {
+            Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Sign Out', onPress: async () => {
+                        await auth.signOut().then(() => {
+                            setUser(null);
+                            setEmail("");
+                            setPassword("");
+                        });
+                    }
                 }
-            }
-        ]);
+            ]
+            );
+        } catch (error) {
+            const errorCode = error.code;
+            const errorMessage = error.message;
+            Alert.alert('Error', errorMessage);
+        }
     }
 
     if (!user) {
