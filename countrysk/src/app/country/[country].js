@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { View, ActivityIndicator } from "react-native";
 
 import { fetchCountries } from "../api/fetchCountries";
-import CountryStamp from "../../components/CountryStamp";
+import DetailsCountry from "../../components/DetailsCountry";
 
 export default function Country() {
   const { country } = useLocalSearchParams();
@@ -27,7 +27,7 @@ export default function Country() {
 
   return (
     <View>
-      {data && <CountryStamp country={data} />}
+      {data && <DetailsCountry country={data} />}
     </View>
   );
 }
