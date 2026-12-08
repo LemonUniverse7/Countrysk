@@ -1,18 +1,19 @@
-import { View, Text, Button, TextInput, Image, Pressable, Alert } from "react-native";
-import { auth, db } from "../../../firebaseConfig";
+import { View, Text, Button, TextInput, Image, Pressable, Alert, ActivityIndicator } from "react-native";
+import { auth, db } from "../../firebaseConfig";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { doc, setDoc, getDoc } from "firebase/firestore";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as ImagePicker from 'expo-image-picker';
 
-export default function Passport() {
+export default function Profile({ setCurrentIsProfile, currentUser, currentUsername, setCurrentUsername }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [user, setUser] = useState(null);
     const [image, setImage] = useState(null);
     const [pageState, setPageState] = useState("signIn");
     const [username, setUsername] = useState("");
-    const [profileUsername, setProfileUsername] = useState("");
+    const [user, setUser] = useState(currentUser);
+    const [profileLoading, setProfileLoading] = useState(true);
+
 
     const pickImage = async () => {
 
@@ -47,7 +48,7 @@ export default function Passport() {
                 visitedCountries: [],
             });
             setUser(user);
-            setProfileUsername(username);
+            setCurrentUsername(username);
             setPageState("signedIn");
             setEmail("");
             setPassword("");
@@ -66,7 +67,7 @@ export default function Passport() {
             const userDoc = await getDoc(doc(db, "users", user.uid));
 
             if (userDoc.exists()) {
-                setProfileUsername(userDoc.data().username);
+                setCurrentUsername(userDoc.data().username);
             }
             setUser(user);
             setEmail("");
@@ -80,26 +81,59 @@ export default function Passport() {
     }
 
     async function handleSignOut() {
-        try {
-            Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                    text: 'Sign Out', onPress: async () => {
-                        await auth.signOut().then(() => {
+        Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
+            { text: 'Cancel', style: 'cancel' },
+            {
+                text: 'Sign Out', onPress: async () => {
+                    try {
+                        await signOut(auth).then(() => {
                             setUser(null);
                             setEmail("");
                             setPassword("");
                         });
+                    } catch (error) {
+                        const errorCode = error.code;
+                        const errorMessage = error.message;
+                        Alert.alert('Error', errorMessage);
                     }
+
                 }
-            ]
-            );
-        } catch (error) {
-            const errorCode = error.code;
-            const errorMessage = error.message;
-            Alert.alert('Error', errorMessage);
-        }
+
+            }
+        ]
+        );
     }
+
+    useEffect(() => {
+        setUser(currentUser);
+    }, [currentUser]);
+
+    useEffect(() => {
+        const loadProfile = async () => {
+            if (!currentUser) {
+                setCurrentUsername("");
+                setProfileLoading(false);
+                return;
+            }
+
+            setProfileLoading(true);
+
+            try {
+                const userDoc = await getDoc(doc(db, "users", currentUser.uid));
+
+
+                if (userDoc.exists()) {
+                    setCurrentUsername(userDoc.data().username);
+                }
+            } catch (error) {
+                console.error("Error fetching user profile:", error);
+            } finally {
+                setProfileLoading(false);
+            }
+        };
+
+        loadProfile();
+    }, [currentUser]);
 
     if (!user) {
         if (pageState === "signIn") {
@@ -119,6 +153,7 @@ export default function Passport() {
                     />
                     <Button title="Sign Up" onPress={() => setPageState("signUp")} />
                     <Button title="Log in" onPress={handleSignIn} />
+                    <Button title="Back to Passport" onPress={() => setCurrentIsProfile(false)} />
                 </View>
             );
         }
@@ -144,6 +179,7 @@ export default function Passport() {
                     />
                     <Button title="Sign In" onPress={() => setPageState("signIn")} />
                     <Button title="Register" onPress={handleSignUp} />
+                    <Button title="Back to Passport" onPress={() => setCurrentIsProfile(false)} />
                 </View>
             );
         }
@@ -151,15 +187,22 @@ export default function Passport() {
 
     return (
         <View style={styles.container}>
-            <Pressable onPress={() => pickImage()}>
-                {image ? (
-                    <Image source={{ uri: image }} style={styles.image} />
-                ) : (
-                    <Image source={require('../../../assets/images/Portrait_Placeholder.png')} style={styles.image} />
-                )}
-            </Pressable>
-            <Text>Welcome, {profileUsername}!</Text>
-            <Button title="Sign Out" onPress={handleSignOut} />
+            {profileLoading ? (
+                <ActivityIndicator size="large" color="#0000ff" />
+            ) : (
+                <View>
+                    <Pressable onPress={() => pickImage()}>
+                        {image ? (
+                            <Image source={{ uri: image }} style={styles.image} />
+                        ) : (
+                            <Image source={require('../../assets/images/Portrait_Placeholder.png')} style={styles.image} />
+                        )}
+                    </Pressable>
+                    <Text>Welcome, {currentUsername}!</Text>
+                    <Button title="Sign Out" onPress={handleSignOut} />
+                    <Button title="Back to Passport" onPress={() => setCurrentIsProfile(false)} />
+                </View>
+            )}
         </View>
     );
 }
