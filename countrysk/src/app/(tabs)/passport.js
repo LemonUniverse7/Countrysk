@@ -1,179 +1,81 @@
-import { View, Text, Button, TextInput, Image, Pressable, Alert } from "react-native";
-import { auth, db } from "../../../firebaseConfig";
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { doc, setDoc, getDoc } from "firebase/firestore";
-import { useState } from "react";
-import * as ImagePicker from 'expo-image-picker';
+import { useEffect, useState } from "react";
+import { FlatList, ActivityIndicator, View, Text, StyleSheet } from "react-native";
 
-export default function Passport() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [user, setUser] = useState(null);
-    const [image, setImage] = useState(null);
-    const [pageState, setPageState] = useState("signIn");
-    const [username, setUsername] = useState("");
-    const [profileUsername, setProfileUsername] = useState("");
+import { fetchCountries } from "../api/fetchCountries";
+import CountryStamp from "../../components/CountryStamp";
 
-    const pickImage = async () => {
+const VISITED = ["Taiwan", "France","Autriche","Belgique","Corée du Sud"];
 
-        const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+export default function Stamps() {
+  const [countries, setCountries] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-        if (!permissionResult.granted) {
-            Alert.alert('Permission required', 'Permission to access the media library is required.');
-            return;
+  useEffect(() => {
+    const loadCountries = async () => {
+      const list = [];
+
+      for (const name of VISITED) {
+        try {
+          const result = await fetchCountries(name);
+          const country = result.data.objects[0];
+          if(country) {
+            list.push(country)
+          }
+        } catch (error) {
+          console.log("Erreur pour", name, error);
         }
+      }
 
-        let result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images'],
-            allowsEditing: true,
-            aspect: [1, 1],
-            quality: 1,
-        });
-
-        if (!result.canceled) {
-            setImage(result.assets[0].uri);
-        }
+      setCountries(list);
+      setLoading(false);
     };
 
-    async function handleSignUp() {
-        try {
-            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            const user = userCredential.user;
-            await setDoc(doc(db, "users", user.uid), {
-                id: user.uid,
-                email: user.email,
-                username: username,
-                createdAt: new Date(),
-                visitedCountries: [],
-            });
-            setUser(user);
-            setProfileUsername(username);
-            setPageState("signedIn");
-            setEmail("");
-            setPassword("");
-            setUsername("");
+    loadCountries();
+  }, []);
 
-        } catch (error) {
-            const errorCode = error.code;
-            const errorMessage = error.message;
-            Alert.alert('Error', errorMessage);
-        };
-    }
-    async function handleSignIn() {
-        try {
-            const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            const user = userCredential.user;
-            const userDoc = await getDoc(doc(db, "users", user.uid));
-
-            if (userDoc.exists()) {
-                setProfileUsername(userDoc.data().username);
-            }
-            setUser(user);
-            setEmail("");
-            setPassword("");
-            setUsername("");
-        } catch (error) {
-            const errorCode = error.code;
-            const errorMessage = error.message;
-            Alert.alert('Error', errorMessage);
-        }
-    }
-
-    async function handleSignOut() {
-        try {
-            Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                    text: 'Sign Out', onPress: async () => {
-                        await auth.signOut().then(() => {
-                            setUser(null);
-                            setEmail("");
-                            setPassword("");
-                        });
-                    }
-                }
-            ]
-            );
-        } catch (error) {
-            const errorCode = error.code;
-            const errorMessage = error.message;
-            Alert.alert('Error', errorMessage);
-        }
-    }
-
-    if (!user) {
-        if (pageState === "signIn") {
-            return (
-                <View style={styles.container}>
-                    <Text>Please sign up or sign in to continue.</Text>
-                    <TextInput
-                        placeholder="Email"
-                        value={email}
-                        onChangeText={setEmail}
-                    />
-                    <TextInput
-                        placeholder="Password"
-                        value={password}
-                        onChangeText={setPassword}
-                        secureTextEntry
-                    />
-                    <Button title="Sign Up" onPress={() => setPageState("signUp")} />
-                    <Button title="Log in" onPress={handleSignIn} />
-                </View>
-            );
-        }
-        else if (pageState === "signUp") {
-            return (
-                <View style={styles.container}>
-                    <Text>Please sign up or sign in to continue.</Text>
-                    <TextInput
-                        placeholder="Email"
-                        value={email}
-                        onChangeText={setEmail}
-                    />
-                    <TextInput
-                        placeholder="Password"
-                        value={password}
-                        onChangeText={setPassword}
-                        secureTextEntry
-                    />
-                    <TextInput
-                        placeholder="Username"
-                        value={username}
-                        onChangeText={setUsername}
-                    />
-                    <Button title="Sign In" onPress={() => setPageState("signIn")} />
-                    <Button title="Register" onPress={handleSignUp} />
-                </View>
-            );
-        }
-    }
-
-    return (
-        <View style={styles.container}>
-            <Pressable onPress={() => pickImage()}>
-                {image ? (
-                    <Image source={{ uri: image }} style={styles.image} />
-                ) : (
-                    <Image source={require('../../../assets/images/Portrait_Placeholder.png')} style={styles.image} />
-                )}
-            </Pressable>
-            <Text>Welcome, {profileUsername}!</Text>
-            <Button title="Sign Out" onPress={handleSignOut} />
-        </View>
-    );
+  if (loading) {
+  return (
+    <View style={styles.center}>
+      <ActivityIndicator size="large" color="#b22222" />
+    </View>
+  );
 }
 
-const styles = {
-    container: {
-        flex: 1,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    image: {
-        width: 150,
-        height: 150,
-        borderRadius: 75,
-        marginBottom: 20,
-    },
-};
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Mon Passeport</Text>
+      <Text style={styles.counter}>
+      {VISITED.length} / 195 pays visités
+      </Text>
+
+     
+      <FlatList
+        data={countries}
+        keyExtractor={(item) => item.uuid}
+        renderItem={({ item }) => <CountryStamp country={item} />}
+        numColumns={2}
+      />
+     
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
+    textAlign: "center",
+    letterSpacing: 4,
+    marginVertical: 20,
+  },
+  counter : {
+    textAlign: "center",
+    fontSize:16,
+    color : "b22222",
+    marginBottom : 10,
+  }
+
+});
