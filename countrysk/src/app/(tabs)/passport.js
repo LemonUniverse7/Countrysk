@@ -1,15 +1,22 @@
 import { useEffect, useState } from "react";
-import { FlatList, ActivityIndicator, View, Text, StyleSheet, Pressable, Image } from "react-native";
+import {
+  FlatList,
+  ActivityIndicator,
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  Image,
+} from "react-native";
 
-import { fetchCountryByCode } from "../api/fetchCountries";
 import CountryStamp from "../../components/CountryStamp";
 import { auth } from "../../../firebaseConfig";
 import { onAuthStateChanged } from "firebase/auth";
 import Profile from "../../components/Profile";
 import PressableContent from "../../components/PressableContent";
+import { getCountry } from "../../storage/countryCache";
 
 const VISITED = ["TW", "FR", "AT", "BE", "KR"];
-
 export default function Passport() {
   const [countries, setCountries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,8 +31,7 @@ export default function Passport() {
 
       for (const code of VISITED) {
         try {
-          const result = await fetchCountryByCode(code);
-          const country = result.data.objects[0];
+          const country = await getCountry(code);
           if (country) {
             list.push(country);
           }
@@ -81,20 +87,22 @@ export default function Passport() {
         <Pressable
           style={({ pressed }) => [
             styles.profileContainer,
-            { opacity: pressed ? 0.7 : 1 }
+            { opacity: pressed ? 0.7 : 1 },
           ]}
           onPress={() => setCurrentIsProfile(true)}
         >
           <Image
-            source={image ? { uri: image } : require("../../../assets/images/Portrait_Placeholder.png")}
+            source={
+              image
+                ? { uri: image }
+                : require("../../../assets/images/Portrait_Placeholder.png")
+            }
             style={styles.image}
             resizeMode="contain"
           />
         </Pressable>
       )}
-      {username != "" ? (
-        <Text style={styles.loginText}>{username}</Text>
-      ) : null}
+      {username != "" ? <Text style={styles.loginText}>{username}</Text> : null}
       <Text style={styles.counter}>{VISITED.length} / 195 pays visités</Text>
 
       <FlatList
