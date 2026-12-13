@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { FlatList, ActivityIndicator, View, Text, StyleSheet } from "react-native";
 
-import { fetchCountries } from "../api/fetchCountries";
+import { fetchCountryByCode } from "../api/fetchCountries";
 import CountryStamp from "../../components/CountryStamp";
 
-const VISITED = ["Taiwan", "France","Autriche","Belgique","Corée du Sud"];
+const VISITED = ["TW", "FR", "AT", "BE", "KR"];
 
 export default function Stamps() {
   const [countries, setCountries] = useState([]);
@@ -14,17 +14,17 @@ export default function Stamps() {
     const loadCountries = async () => {
       const list = [];
 
-      for (const name of VISITED) {
-        try {
-          const result = await fetchCountries(name);
-          const country = result.data.objects[0];
-          if(country) {
-            list.push(country)
-          }
-        } catch (error) {
-          console.log("Erreur pour", name, error);
-        }
-      }
+      for (const code of VISITED) {
+  try {
+    const result = await fetchCountryByCode(code);
+    const country = result.data.objects[0];
+    if (country) {
+      list.push(country);
+    }
+  } catch (error) {
+    console.log("Erreur pour", code, error);
+  }
+}
 
       setCountries(list);
       setLoading(false);

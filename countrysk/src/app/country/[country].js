@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { View, Text, ActivityIndicator } from "react-native";
+import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
 
-import { fetchCountries } from "../../api/fetchCountries";
+import { fetchCountryByCode } from"../api/fetchCountries";
 import DetailsCountry from "../../components/DetailsCountry";
 
 export default function Country() {
@@ -14,7 +14,7 @@ export default function Country() {
   useEffect(() => {
     const load = async () => {
       try {
-        const result = await fetchCountries(country);
+        const result = await fetchCountryByCode(country);
         setData(result.data.objects[0]);
       } catch (error) {
         console.log(error);
@@ -26,10 +26,14 @@ export default function Country() {
   }, [country]);
 
   if (loading) {
-    return <ActivityIndicator size="large" color="#b22222" />;
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="#b22222" />
+      </View>
+    );
   }
 
-    if (!data) {
+  if (!data) {
     return (
       <View style={styles.center}>
         <Text>Impossible de charger ce pays</Text>
@@ -37,9 +41,8 @@ export default function Country() {
     );
   }
 
-
   return (
-    <View>
+    <View style={{ flex: 1 }}>
       <DetailsCountry country={data} />
     </View>
   );

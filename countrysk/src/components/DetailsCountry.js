@@ -1,35 +1,21 @@
-import {
-  Text,
-  Image,
-  StyleSheet,
-  View,
-  ScrollView,
-} from "react-native";
+import { Text, Image, StyleSheet, View, ScrollView } from "react-native";
 import CountryMap from "./CountryMap";
 
 export default function DetailsCountry({ country }) {
   if (!country) return null;
 
+  const name = country.names?.common;
   const capital = country.capitals?.[0]?.name;
   const description = country.descriptions?.long;
   const population = country.population;
   const flagUrl = country.flag?.url_png;
-  const countryName = country.names?.common;
-  const languages = country.languages
-    ?.map((l) => l.name)
-    .filter(Boolean)
-    .join(", ");
-    
   const government = country.government_type;
-  const continent = Array.isArray(country.continents)
-    ? country.continents
-        .map((c) => (typeof c === "string" ? c : c?.name))
-        .filter(Boolean)
-        .join(", ")
-    : "";
+
+  const languages = country.languages?.map((l) => l.name).filter(Boolean) ?? [];
+  const continents = country.continents?.join(", ") ?? "";
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <View style={styles.stamp}>
         {flagUrl && (
           <Image
@@ -38,118 +24,152 @@ export default function DetailsCountry({ country }) {
             resizeMode="contain"
           />
         )}
+        <Text style={styles.name}>{name?.toUpperCase()}</Text>
+        {capital && <Text style={styles.capital}>{capital}</Text>}
+      </View>
 
-        {countryName && (
-          <Text style={styles.name}>{countryName.toUpperCase()}</Text>
-        )}
-
-        {capital && <Text style={styles.detail}>Capital : {capital}</Text>}
-
+      <View style={styles.section}>
         {typeof population === "number" && (
-          <Text style={styles.population}>
-            Population : {population.toLocaleString()}
-          </Text>
+          <View style={styles.row}>
+            <Text style={styles.label}>Population</Text>
+            <Text style={styles.value}>{population.toLocaleString("fr-FR")}</Text>
+          </View>
         )}
 
-        {description && <Text style={styles.description}>{description}</Text>}
+        {continents !== "" && (
+          <View style={styles.row}>
+            <Text style={styles.label}>Continent</Text>
+            <Text style={styles.value}>{continents}</Text>
+          </View>
+        )}
 
-        <View style={styles.pillsContainer}>
-          {languages ? (
-            <View style={styles.pill}>
-              <Text style={styles.pillText}>Language : {languages}</Text>
-            </View>
-          ) : null}
+        {government && (
+          <View style={styles.row}>
+            <Text style={styles.label}>Government</Text>
+            <Text style={styles.value}>{government}</Text>
+          </View>
+        )}
+      </View>
 
-          {government ? (
-            <View style={styles.pill}>
-              <Text style={styles.pillText}>Government : {government}</Text>
-            </View>
-          ) : null}
-
-          {continent ? (
-            <View style={styles.pill}>
-              <Text style={styles.pillText}>Continent : {continent}</Text>
-            </View>
-          ) : null}
+      {languages.length > 0 && (
+        <View style={styles.section}>
+          <Text style={styles.title}>Languages</Text>
+          <View style={styles.pills}>
+            {languages.map((lang) => (
+              <Text key={lang} style={styles.pill}>
+                {lang}
+              </Text>
+            ))}
+          </View>
         </View>
+      )}
 
+      {description && (
+        <View style={styles.section}>
+          <Text style={styles.title}>About</Text>
+          <Text style={styles.description}>{description}</Text>
+        </View>
+      )}
+
+      <View style={styles.map}>
         <CountryMap country={country} />
       </View>
     </ScrollView>
   );
 }
 
+const RED = "#b22222";
+
 const styles = StyleSheet.create({
-  container: {
-    marginTop: 80,
-    padding: 10,
-    paddingBottom: 40,
-    alignItems: "center",
+  screen: {
+    backgroundColor: "#faf6ee",
   },
+  container: {
+    padding: 20,
+    paddingTop: 60,
+    paddingBottom: 40,
+  },
+
   stamp: {
     borderWidth: 3,
-    borderColor: "#b22222",
+    borderStyle: "dashed",
+    borderColor: RED,
     borderRadius: 10,
     padding: 20,
-    width: "100%",
-    maxWidth: 400,
     alignItems: "center",
-    justifyContent: "center",
+    marginBottom: 28,
   },
   flag: {
-    width: 120,
-    height: 80,
+    width: 150,
+    height: 100,
     marginBottom: 10,
   },
   name: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#111",
+    fontSize: 24,
+    fontWeight: "bold",
+    color: RED,
+    letterSpacing: 2,
     textAlign: "center",
-    marginBottom: 6,
   },
-  detail: {
+  capital: {
     fontSize: 15,
-    fontWeight: "600",
-    color: "#666",
-    marginBottom: 4,
-    textAlign: "center",
+    color: RED,
+    marginTop: 4,
   },
-  population: {
-    fontSize: 14,
-    color: "#444",
-    textAlign: "center",
-    marginTop: 8,
+
+  section: {
+    marginBottom: 24,
+  },
+  title: {
+    fontSize: 12,
+    fontWeight: "bold",
+    color: "#888",
+    textTransform: "uppercase",
+    letterSpacing: 1.5,
     marginBottom: 8,
   },
-  description: {
-    fontSize: 14,
-    color: "#333",
-    textAlign: "center",
-    marginVertical: 8,
-    lineHeight: 20,
+
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 6,
   },
-  pillsContainer: {
+  label: {
+    fontSize: 15,
+    color: "#777",
+  },
+  value: {
+    fontSize: 15,
+    color: "#222",
+    fontWeight: "600",
+    flexShrink: 1,
+    textAlign: "right",
+    marginLeft: 16,
+  },
+
+  pills: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "center",
-    gap: 10,
-    marginTop: 8,
-    marginBottom: 12,
+    gap: 8,
   },
   pill: {
-    backgroundColor: "#f3e8e8",
-    borderWidth: 1,
-    borderColor: "#b22222",
+    backgroundColor: "#f0e3e3",
+    color: RED,
+    fontSize: 14,
+    paddingVertical: 4,
+    paddingHorizontal: 12,
     borderRadius: 999,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    maxWidth: "100%",
+    overflow: "hidden",
   },
-  pillText: {
+
+  description: {
     fontSize: 15,
-    fontWeight: "600",
-    color: "#000000",
-    textAlign: "center",
+    color: "#333",
+    lineHeight: 22,
+  },
+
+  map: {
+    borderRadius: 10,
+    overflow: "hidden",
   },
 });
