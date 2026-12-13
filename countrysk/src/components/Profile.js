@@ -4,11 +4,11 @@ import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } f
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { useState, useEffect } from "react";
 import * as ImagePicker from 'expo-image-picker';
+import PressableContent from "./PressableContent";
 
-export default function Profile({ setCurrentIsProfile, currentUser, currentUsername, setCurrentUsername }) {
+export default function Profile({ setCurrentIsProfile, currentUser, currentUsername, setCurrentUsername, image, setImage }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [image, setImage] = useState(null);
     const [pageState, setPageState] = useState("signIn");
     const [username, setUsername] = useState("");
     const [user, setUser] = useState(currentUser);
@@ -139,47 +139,73 @@ export default function Profile({ setCurrentIsProfile, currentUser, currentUsern
         if (pageState === "signIn") {
             return (
                 <View style={styles.container}>
-                    <Text>Please sign up or sign in to continue.</Text>
+                    <Text style={styles.formTitle}>Please sign up or sign in to continue.</Text>
                     <TextInput
+                        style={styles.input}
                         placeholder="Email"
+                        placeholderTextColor="#999"
                         value={email}
                         onChangeText={setEmail}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
                     />
                     <TextInput
+                        style={styles.input}
                         placeholder="Password"
+                        placeholderTextColor="#999"
                         value={password}
                         onChangeText={setPassword}
                         secureTextEntry
                     />
-                    <Button title="Sign Up" onPress={() => setPageState("signUp")} />
-                    <Button title="Log in" onPress={handleSignIn} />
-                    <Button title="Back to Passport" onPress={() => setCurrentIsProfile(false)} />
+                    <Pressable onPress={handleSignIn}>
+                        <PressableContent title="Log in" category="main" />
+                    </Pressable>
+                    <Pressable onPress={() => setPageState("signUp")}>
+                        <PressableContent title="Don't have an account? Sign Up" category="secondary" />
+                    </Pressable>
+                    <Pressable onPress={() => setCurrentIsProfile(false)}>
+                        <PressableContent title="Back to Passport" category="secondary" />
+                    </Pressable>
                 </View>
             );
         }
         else if (pageState === "signUp") {
             return (
                 <View style={styles.container}>
-                    <Text>Please sign up or sign in to continue.</Text>
+                    <Text style={styles.formTitle}>Please sign up or sign in to continue.</Text>
                     <TextInput
+                        style={styles.input}
                         placeholder="Email"
+                        placeholderTextColor="#999"
                         value={email}
                         onChangeText={setEmail}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
                     />
                     <TextInput
+                        style={styles.input}
                         placeholder="Password"
+                        placeholderTextColor="#999"
                         value={password}
                         onChangeText={setPassword}
                         secureTextEntry
                     />
                     <TextInput
+                        style={styles.input}
                         placeholder="Username"
+                        placeholderTextColor="#999"
                         value={username}
                         onChangeText={setUsername}
                     />
-                    <Button title="Sign In" onPress={() => setPageState("signIn")} />
-                    <Button title="Register" onPress={handleSignUp} />
-                    <Button title="Back to Passport" onPress={() => setCurrentIsProfile(false)} />
+                    <Pressable onPress={handleSignUp}>
+                        <PressableContent title="Register" category="main" />
+                    </Pressable>
+                    <Pressable onPress={() => setPageState("signIn")}>
+                        <PressableContent title="Already have an account? Sign In" category="secondary" />
+                    </Pressable>
+                    <Pressable onPress={() => setCurrentIsProfile(false)}>
+                        <PressableContent title="Back to Passport" category="secondary" />
+                    </Pressable>
                 </View>
             );
         }
@@ -191,16 +217,20 @@ export default function Profile({ setCurrentIsProfile, currentUser, currentUsern
                 <ActivityIndicator size="large" color="#0000ff" />
             ) : (
                 <View>
-                    <Pressable onPress={() => pickImage()}>
+                    <Pressable style={styles.imagePressable} onPress={() => pickImage()}>
                         {image ? (
                             <Image source={{ uri: image }} style={styles.image} />
                         ) : (
                             <Image source={require('../../assets/images/Portrait_Placeholder.png')} style={styles.image} />
                         )}
                     </Pressable>
-                    <Text>Welcome, {currentUsername}!</Text>
-                    <Button title="Sign Out" onPress={handleSignOut} />
-                    <Button title="Back to Passport" onPress={() => setCurrentIsProfile(false)} />
+                    <Text style={styles.formTitle}>Welcome, {currentUsername}!</Text>
+                    <Pressable onPress={handleSignOut}>
+                        <PressableContent title="Sign Out" category="secondary" />
+                    </Pressable>
+                    <Pressable onPress={() => setCurrentIsProfile(false)}>
+                        <PressableContent title="Back to Passport" category="secondary" />
+                    </Pressable>
                 </View>
             )}
         </View>
@@ -212,11 +242,45 @@ const styles = {
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
+        paddingHorizontal: 25,
+        backgroundColor: "#f5f3ed",
+    },
+    formTitle: {
+        fontSize: 22,
+        fontWeight: "bold",
+        color: "#b22222",
+        marginBottom: 8,
+        textAlign: "center",
+    },
+    description: {
+        fontSize: 15,
+        color: "#666",
+        marginBottom: 25,
+        textAlign: "center",
+    },
+    input: {
+        width: 280,
+        height: 50,
+        backgroundColor: "#ffffff",
+        borderWidth: 1,
+        borderColor: "#d2aaa0",
+        borderRadius: 10,
+        paddingHorizontal: 15,
+        marginBottom: 15,
+        fontSize: 16,
+        color: "#333",
     },
     image: {
         width: 150,
         height: 150,
         borderRadius: 75,
         marginBottom: 20,
+        borderWidth: 3,
+        borderColor: "#b22222",
+    },
+    imagePressable: {
+        alignItems: "center",
+        justifyContent: "center",
+        marginBottom: 10,
     },
 };

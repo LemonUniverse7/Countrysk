@@ -6,6 +6,7 @@ import CountryStamp from "../../components/CountryStamp";
 import { auth } from "../../../firebaseConfig";
 import { onAuthStateChanged } from "firebase/auth";
 import Profile from "../../components/Profile";
+import PressableContent from "../../components/PressableContent";
 
 const VISITED = ["TW", "FR", "AT", "BE", "KR"];
 
@@ -15,6 +16,7 @@ export default function Passport() {
   const [currentIsProfile, setCurrentIsProfile] = useState(false);
   const [user, setUser] = useState(null);
   const [username, setUsername] = useState("");
+  const [image, setImage] = useState(null);
 
   useEffect(() => {
     const loadCountries = async () => {
@@ -62,28 +64,37 @@ export default function Passport() {
         currentUser={user}
         currentUsername={username}
         setCurrentUsername={setUsername}
+        image={image}
+        setImage={setImage}
       />
     );
   }
 
   return (
     <View style={styles.container}>
-      <Pressable onPress={() => setCurrentIsProfile(true)}>
-        {!user ? (
-          <Text>Se connecter</Text>
-        ) : (
-          <Image
-            source={require("../../../assets/images/Portrait_Placeholder.png")}
-            style={styles.image}
-          />
-        )}
-      </Pressable>
-      {username != "" ? (
-        <Text>Bienvenue, {username}!</Text>
-      ) : (
-        <Text>Bienvenue!</Text>
-      )}
       <Text style={styles.title}>Mon Passeport</Text>
+      {!user ? (
+        <Pressable onPress={() => setCurrentIsProfile(true)}>
+          <PressableContent title="Se connecter" category="main" />
+        </Pressable>
+      ) : (
+        <Pressable
+          style={({ pressed }) => [
+            styles.profileContainer,
+            { opacity: pressed ? 0.7 : 1 }
+          ]}
+          onPress={() => setCurrentIsProfile(true)}
+        >
+          <Image
+            source={image ? { uri: image } : require("../../../assets/images/Portrait_Placeholder.png")}
+            style={styles.image}
+            resizeMode="contain"
+          />
+        </Pressable>
+      )}
+      {username != "" ? (
+        <Text style={styles.loginText}>{username}</Text>
+      ) : null}
       <Text style={styles.counter}>{VISITED.length} / 195 pays visités</Text>
 
       <FlatList
@@ -118,10 +129,30 @@ const styles = StyleSheet.create({
     color: "#b22222",
     marginBottom: 10,
   },
+  profileContainer: {
+    alignSelf: "center",
+    padding: 4,
+    borderRadius: 60,
+    borderWidth: 2,
+    borderColor: "#b22222",
+    backgroundColor: "#e1e0d7",
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+
   image: {
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    marginBottom: 20,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+  },
+  loginText: {
+    textAlign: "center",
+    fontSize: 18,
+    color: "#b22222",
+    marginBottom: 10,
+    fontWeight: "bold",
   },
 });
