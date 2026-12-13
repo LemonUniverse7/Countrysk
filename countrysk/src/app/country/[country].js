@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
 
-import { fetchCountryByCode } from"../api/fetchCountries";
+import { getCountry } from "../../storage/countryCache";
 import DetailsCountry from "../../components/DetailsCountry";
 
 export default function Country() {
@@ -14,8 +14,8 @@ export default function Country() {
   useEffect(() => {
     const load = async () => {
       try {
-        const result = await fetchCountryByCode(country);
-        setData(result.data.objects[0]);
+        const result = await getCountry(country);
+        setData(result);
       } catch (error) {
         console.log(error);
       }
