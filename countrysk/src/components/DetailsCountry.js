@@ -1,0 +1,175 @@
+import { Text, Image, StyleSheet, View, ScrollView } from "react-native";
+import CountryMap from "./CountryMap";
+
+export default function DetailsCountry({ country }) {
+  if (!country) return null;
+
+  const name = country.names?.common;
+  const capital = country.capitals?.[0]?.name;
+  const description = country.descriptions?.long;
+  const population = country.population;
+  const flagUrl = country.flag?.url_png;
+  const government = country.government_type;
+
+  const languages = country.languages?.map((l) => l.name).filter(Boolean) ?? [];
+  const continents = country.continents?.join(", ") ?? "";
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+      <View style={styles.stamp}>
+        {flagUrl && (
+          <Image
+            source={{ uri: flagUrl }}
+            style={styles.flag}
+            resizeMode="contain"
+          />
+        )}
+        <Text style={styles.name}>{name?.toUpperCase()}</Text>
+        {capital && <Text style={styles.capital}>{capital}</Text>}
+      </View>
+
+      <View style={styles.section}>
+        {typeof population === "number" && (
+          <View style={styles.row}>
+            <Text style={styles.label}>Population</Text>
+            <Text style={styles.value}>{population.toLocaleString("fr-FR")}</Text>
+          </View>
+        )}
+
+        {continents !== "" && (
+          <View style={styles.row}>
+            <Text style={styles.label}>Continent</Text>
+            <Text style={styles.value}>{continents}</Text>
+          </View>
+        )}
+
+        {government && (
+          <View style={styles.row}>
+            <Text style={styles.label}>Government</Text>
+            <Text style={styles.value}>{government}</Text>
+          </View>
+        )}
+      </View>
+
+      {languages.length > 0 && (
+        <View style={styles.section}>
+          <Text style={styles.title}>Languages</Text>
+          <View style={styles.pills}>
+            {languages.map((lang) => (
+              <Text key={lang} style={styles.pill}>
+                {lang}
+              </Text>
+            ))}
+          </View>
+        </View>
+      )}
+
+      {description && (
+        <View style={styles.section}>
+          <Text style={styles.title}>About</Text>
+          <Text style={styles.description}>{description}</Text>
+        </View>
+      )}
+
+      <View style={styles.map}>
+        <CountryMap country={country} />
+      </View>
+    </ScrollView>
+  );
+}
+
+const RED = "#b22222";
+
+const styles = StyleSheet.create({
+  screen: {
+    backgroundColor: "#faf6ee",
+  },
+  container: {
+    padding: 20,
+    paddingTop: 60,
+    paddingBottom: 40,
+  },
+
+  stamp: {
+    borderWidth: 3,
+    borderStyle: "dashed",
+    borderColor: RED,
+    borderRadius: 10,
+    padding: 20,
+    alignItems: "center",
+    marginBottom: 28,
+  },
+  flag: {
+    width: 150,
+    height: 100,
+    marginBottom: 10,
+  },
+  name: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: RED,
+    letterSpacing: 2,
+    textAlign: "center",
+  },
+  capital: {
+    fontSize: 15,
+    color: RED,
+    marginTop: 4,
+  },
+
+  section: {
+    marginBottom: 24,
+  },
+  title: {
+    fontSize: 12,
+    fontWeight: "bold",
+    color: "#888",
+    textTransform: "uppercase",
+    letterSpacing: 1.5,
+    marginBottom: 8,
+  },
+
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 6,
+  },
+  label: {
+    fontSize: 15,
+    color: "#777",
+  },
+  value: {
+    fontSize: 15,
+    color: "#222",
+    fontWeight: "600",
+    flexShrink: 1,
+    textAlign: "right",
+    marginLeft: 16,
+  },
+
+  pills: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  pill: {
+    backgroundColor: "#f0e3e3",
+    color: RED,
+    fontSize: 14,
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    overflow: "hidden",
+  },
+
+  description: {
+    fontSize: 15,
+    color: "#333",
+    lineHeight: 22,
+  },
+
+  map: {
+    borderRadius: 10,
+    overflow: "hidden",
+  },
+});
