@@ -20,7 +20,7 @@ export default function Game() {
       <ZoomableMap zoom={zoom} search={search} />
 
       <View style={styles.sliderContainer}>
-        <Text>{zoom}×</Text>
+        <Text>{zoom}x</Text>
         <Slider
           minimumValue={1}
           maximumValue={5}

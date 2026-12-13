@@ -30,15 +30,6 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
     },
-    controls: {
-        paddingHorizontal: 20,
-        paddingTop: 10,
-    },
-    zoomLabel: {
-        textAlign: 'center',
-        fontSize: 18,
-        fontWeight: 'bold',
-    },
     viewport: {
         flex: 1,
         width: '100%',
