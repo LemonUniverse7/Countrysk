@@ -4,7 +4,6 @@ import {
   ActivityIndicator,
   View,
   Text,
-  StyleSheet,
   Pressable,
   Image,
 } from "react-native";
@@ -132,7 +131,7 @@ export default function Passport() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = {
   center: {
     flex: 1,
     alignItems: "center",

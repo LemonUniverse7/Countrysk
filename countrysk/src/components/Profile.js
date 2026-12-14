@@ -1,4 +1,4 @@
-import { View, Text, Button, TextInput, Image, Pressable, Alert, ActivityIndicator } from "react-native";
+import { View, Text, TextInput, Image, Pressable, Alert, ActivityIndicator } from "react-native";
 import { auth, db } from "../../firebaseConfig";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { doc, setDoc, getDoc } from "firebase/firestore";

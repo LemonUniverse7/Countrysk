@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, ActivityIndicator } from "react-native";
 
 import { getCountry } from "../../storage/countryCache";
 import DetailsCountry from "../../components/DetailsCountry";
@@ -48,10 +48,10 @@ export default function Country() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = {
   center: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
   },
-});
+};

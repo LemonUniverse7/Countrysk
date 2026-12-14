@@ -133,7 +133,7 @@ export default function DetailsCountry({ country }) {
 
 const RED = "#b22222";
 
-const styles = StyleSheet.create({
+const styles = {
   screen: {
     backgroundColor: "#faf6ee",
   },
