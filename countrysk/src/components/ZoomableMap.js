@@ -6,7 +6,7 @@ import Animated from 'react-native-reanimated';
 import { WorldMap } from 'react-native-simple-worldmap';
 import useMapGestures from '../hooks/useMapGestures';
 
-export default function ZoomableMap({ zoom, country, setCountry }) {
+export default function ZoomableMap({ zoom, setCountry }) {
     const { pan, animatedStyle } = useMapGestures(zoom);
 
     return (
