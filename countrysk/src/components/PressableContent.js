@@ -1,4 +1,5 @@
 import { View, Text } from "react-native";
+import { MAIN_COLOR } from "../../assets/styleConst";
 
 export default function PressableContent({ title, category }) {
 
@@ -21,7 +22,7 @@ const styles = ({
         fontSize: 18,
         fontWeight: "700",
         color: "#ffffff",
-        backgroundColor: "#b22222",
+        backgroundColor: MAIN_COLOR,
         paddingHorizontal: 24,
         paddingVertical: 12,
         borderRadius: 12,
@@ -36,7 +37,7 @@ const styles = ({
     secondary: {
         fontSize: 16,
         fontWeight: "600",
-        color: "#b22222",
+        color: MAIN_COLOR,
         backgroundColor: "#f8f2e2",
         paddingHorizontal: 20,
         paddingVertical: 10,

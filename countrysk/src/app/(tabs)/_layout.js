@@ -1,5 +1,6 @@
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { MAIN_COLOR } from "../../../assets/styleConst";
 
 const icon =
   (name) =>
@@ -7,7 +8,7 @@ const icon =
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: "#b22222" }}>
+    <Tabs screenOptions={{ tabBarActiveTintColor: MAIN_COLOR }}>
       <Tabs.Screen
         name="map"
         options={{ title: "Map", tabBarIcon: icon("game-controller") }}

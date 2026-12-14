@@ -3,6 +3,7 @@ import { Text, Image, StyleSheet, View, ScrollView, Pressable, Alert } from "rea
 import PressableContent from "./PressableContent";
 import CountryMap from "./CountryMap";
 import { addVisited, removeVisited, getVisited } from "../storage/visited";
+import { MAIN_COLOR } from "../../assets/styleConst";
 
 export default function DetailsCountry({ country }) {
   const code = country.codes.alpha_2;
@@ -131,7 +132,7 @@ export default function DetailsCountry({ country }) {
   );
 }
 
-const RED = "#b22222";
+const RED = MAIN_COLOR;
 
 const styles = {
   screen: {

@@ -16,6 +16,7 @@ import Profile from "../../components/Profile";
 import PressableContent from "../../components/PressableContent";
 import { getCountry } from "../../storage/countryCache";
 import { getVisited } from "../../storage/visited";
+import { MAIN_COLOR } from "../../../assets/styleConst";
 
 export default function Passport() {
   const [countries, setCountries] = useState([]);
@@ -69,7 +70,7 @@ export default function Passport() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#b22222" />
+        <ActivityIndicator size="large" color={MAIN_COLOR} />
       </View>
     );
   }
@@ -153,7 +154,7 @@ const styles = {
   counter: {
     alignSelf: "center",
     backgroundColor: "#f0e3e3",
-    color: "#b22222",
+    color: MAIN_COLOR,
     borderRadius: 999,
     paddingVertical: 5,
     paddingHorizontal: 20,
@@ -168,7 +169,7 @@ const styles = {
     padding: 4,
     borderRadius: 60,
     borderWidth: 2,
-    borderColor: "#b22222",
+    borderColor: MAIN_COLOR,
     backgroundColor: "#e1e0d7",
     elevation: 4,
     shadowColor: "#000",
@@ -184,7 +185,7 @@ const styles = {
   loginText: {
     textAlign: "center",
     fontSize: 18,
-    color: "#b22222",
+    color: MAIN_COLOR,
     marginTop: 12,
     marginBottom: 4,
     fontWeight: "bold",

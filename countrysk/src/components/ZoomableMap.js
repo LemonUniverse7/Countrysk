@@ -5,6 +5,7 @@ import Animated from 'react-native-reanimated';
 
 import { WorldMap } from 'react-native-simple-worldmap';
 import useMapGestures from '../hooks/useMapGestures';
+import { MAIN_COLOR } from '../../assets/styleConst';
 
 export default function ZoomableMap({ zoom, setCountry }) {
     const { pan, animatedStyle } = useMapGestures(zoom);
@@ -15,9 +16,9 @@ export default function ZoomableMap({ zoom, setCountry }) {
                 <View style={styles.viewport}>
                     <Animated.View style={[styles.map, animatedStyle]}>
                         <WorldMap
-                            color="#029ed7"
+                            color={MAIN_COLOR}
                             isSelectable={true}
-                            selectedColor="#029ed7"
+                            selectedColor={MAIN_COLOR}
                             onCountryPress={(countryCode) => {
                                 setCountry(countryCode);
                             }}

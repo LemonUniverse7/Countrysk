@@ -4,6 +4,7 @@ import { View, Text, ActivityIndicator } from "react-native";
 
 import { getCountry } from "../../storage/countryCache";
 import DetailsCountry from "../../components/DetailsCountry";
+import { MAIN_COLOR } from "../../../assets/styleConst";
 
 export default function Country() {
   const { country } = useLocalSearchParams();
@@ -28,7 +29,7 @@ export default function Country() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#b22222" />
+        <ActivityIndicator size="large" color={MAIN_COLOR} />
       </View>
     );
   }

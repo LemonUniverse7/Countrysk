@@ -3,7 +3,7 @@ import Slider from "@react-native-community/slider";
 import { useState, useEffect } from "react";
 import { useRouter } from "expo-router";
 import ZoomableMap from "../../components/ZoomableMap";
-import { fetchAllCountries } from "../api/fetchCountries";
+import { fetchAllCountries } from "../../hooks/fetchCountries";
 import { GestureDetector, useNativeGesture } from "react-native-gesture-handler";
 
 export default function Map() {

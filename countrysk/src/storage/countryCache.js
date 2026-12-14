@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { fetchCountryByCode } from "../app/api/fetchCountries";
+import { fetchCountryByCode } from "../hooks/fetchCountries";
 
 const PREFIX = "country:";
 const memory = {};

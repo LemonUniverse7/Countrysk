@@ -1,5 +1,6 @@
 import { Pressable, Text, Image } from "react-native";
 import { useRouter } from "expo-router";
+import { MAIN_COLOR } from "../../assets/styleConst";
 
 export default function CountryStamp({ country }) {
   const capital = country.capitals?.[0]?.name;
@@ -28,7 +29,7 @@ const styles = {
     maxWidth: "50%",
     borderWidth: 3,
     borderStyle: "dashed",
-    borderColor: "#b22222",
+    borderColor: MAIN_COLOR,
     borderRadius: 10,
     backgroundColor: "rgba(255, 255, 255, 0.4)",
     padding: 16,
@@ -45,13 +46,13 @@ const styles = {
   name: {
     fontSize: 20,
     fontWeight: "800",
-    color: "#b22222",
+    color: MAIN_COLOR,
     letterSpacing: 1.5,
     textAlign: "center",
   },
   detail: {
     fontSize: 12,
-    color: "#b22222",
+    color: MAIN_COLOR,
     opacity: 0.65,
     marginTop: 5,
     textAlign: "center",

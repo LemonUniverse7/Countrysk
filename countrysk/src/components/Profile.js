@@ -5,6 +5,7 @@ import { doc, setDoc, getDoc } from "firebase/firestore";
 import { useState, useEffect } from "react";
 import * as ImagePicker from 'expo-image-picker';
 import PressableContent from "./PressableContent";
+import { MAIN_COLOR } from "../../assets/styleConst";
 
 export default function Profile({ setCurrentIsProfile, currentUser, currentUsername, setCurrentUsername, image, setImage }) {
     const [email, setEmail] = useState("");
@@ -248,7 +249,7 @@ const styles = {
     formTitle: {
         fontSize: 22,
         fontWeight: "bold",
-        color: "#b22222",
+        color: MAIN_COLOR,
         marginBottom: 8,
         textAlign: "center",
     },
@@ -276,7 +277,7 @@ const styles = {
         borderRadius: 75,
         marginBottom: 20,
         borderWidth: 3,
-        borderColor: "#b22222",
+        borderColor: MAIN_COLOR,
     },
     imagePressable: {
         alignItems: "center",
