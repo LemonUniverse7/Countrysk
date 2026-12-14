@@ -126,10 +126,10 @@ export default function Passport() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Mon Passeport</Text>
+      <Text style={styles.title}>My Passport</Text>
       {!user ? (
         <Pressable onPress={() => setCurrentIsProfile(true)}>
-          <PressableContent title="Se connecter" category="main" />
+          <PressableContent title="Sign In" category="main" />
         </Pressable>
       ) : (
         <Pressable
@@ -151,7 +151,7 @@ export default function Passport() {
         </Pressable>
       )}
       {username != "" ? <Text style={styles.loginText}>{username}</Text> : null}
-      <Text style={styles.counter}>{visited.length} / 195 pays visités</Text>
+      <Text style={styles.counter}>{visited.length} / 195 visited countries</Text>
 
       <FlatList
         data={countries}
@@ -161,7 +161,7 @@ export default function Passport() {
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <Text style={styles.empty}>Aucun pays visité pour le moment</Text>
+          <Text style={styles.empty}>No visited countries yet, start exploring!</Text>
         }
       />
     </View>

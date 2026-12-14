@@ -37,7 +37,7 @@ export default function Country() {
   if (!data) {
     return (
       <View style={styles.center}>
-        <Text>Impossible de charger ce pays</Text>
+        <Text>Country was not loaded</Text>
       </View>
     );
   }

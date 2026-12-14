@@ -106,6 +106,8 @@ export default function Profile({ setCurrentIsProfile, currentUser, currentUsern
                             setUser(null);
                             setEmail("");
                             setPassword("");
+                            setCurrentUsername("");
+                            setImage(null);
                         });
                     } catch (error) {
                         const errorCode = error.code;

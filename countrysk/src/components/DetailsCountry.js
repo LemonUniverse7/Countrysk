@@ -45,10 +45,10 @@ export default function DetailsCountry({ country }) {
     try {
       if (isVisited) {
         await removeVisited(code);
-        Alert.alert("Tampon effacé", `On rembobine : ${name} n'a jamais eu lieu `);
+        Alert.alert("Stamp removed", `Sadly, we never went to ${name}...`);
       } else {
         await addVisited(code);
-        Alert.alert("Ça, c'est fait !!!", `${name} est tamponné ! Quel sera le prochain ?`);
+        Alert.alert("How was it?", `${name} is now stamped! What will be the next one?`);
       }
       setIsVisited(!isVisited);
     } catch (error) {
@@ -128,8 +128,8 @@ export default function DetailsCountry({ country }) {
         <PressableContent
           title={
             isVisited
-              ? "Retirer de mes pays visités"
-              : "Ajouter à mes pays visités"
+              ? "Remove from my passport"
+              : "Add to my passport"
           }
           category={isVisited ? "secondary" : "main"}
         />
