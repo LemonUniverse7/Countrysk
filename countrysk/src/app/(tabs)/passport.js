@@ -10,13 +10,15 @@ import {
 import { useFocusEffect } from "expo-router";
 
 import CountryStamp from "../../components/CountryStamp";
-import { auth } from "../../../firebaseConfig";
+import { auth, db } from "../../../firebaseConfig";
 import { onAuthStateChanged } from "firebase/auth";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import Profile from "../../components/Profile";
 import PressableContent from "../../components/PressableContent";
 import { getCountry } from "../../storage/countryCache";
 import { getVisited } from "../../storage/visited";
 import { MAIN_COLOR } from "../../../assets/styleConst";
+import * as FileSystem from "expo-file-system/legacy";
 
 export default function Passport() {
   const [countries, setCountries] = useState([]);
@@ -60,8 +62,42 @@ export default function Passport() {
   );
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
+
+      if (!firebaseUser) {
+        setUsername("");
+        setImage(null);
+        return;
+      }
+
+      try {
+        const userRef = doc(db, "users", firebaseUser.uid);
+        const userDoc = await getDoc(userRef);
+
+        if (userDoc.exists()) {
+          const data = userDoc.data();
+
+          setUsername(data.username || "");
+
+          const imageUri = data.imageUri;
+
+          if (imageUri) {
+            const fileInfo = await FileSystem.getInfoAsync(imageUri); // Summoned in case the image was either deleted, moved, renamed or if we log in from another device
+
+            if (fileInfo.exists) {
+              setImage(imageUri);
+            } else {
+              await setDoc(userRef, { imageUri: "" }, { merge: true });
+              setImage(null);
+            }
+          } else {
+            setImage(null);
+          }
+        }
+      } catch (error) {
+        console.error("Error loading user profile:", error);
+      }
     });
 
     return unsubscribe;

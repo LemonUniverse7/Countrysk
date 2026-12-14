@@ -1,11 +1,12 @@
 import { View, Text, TextInput, Image, Pressable, Alert, ActivityIndicator } from "react-native";
 import { auth, db } from "../../firebaseConfig";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { doc, setDoc, getDoc } from "firebase/firestore";
+import { doc, setDoc, getDoc, updateDoc } from "firebase/firestore";
 import { useState, useEffect } from "react";
 import * as ImagePicker from 'expo-image-picker';
 import PressableContent from "./PressableContent";
 import { MAIN_COLOR } from "../../assets/styleConst";
+import { saveProfilePicture } from "../storage/profilePicture";
 
 export default function Profile({ setCurrentIsProfile, currentUser, currentUsername, setCurrentUsername, image, setImage }) {
     const [email, setEmail] = useState("");
@@ -17,7 +18,6 @@ export default function Profile({ setCurrentIsProfile, currentUser, currentUsern
 
 
     const pickImage = async () => {
-
         const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
         if (!permissionResult.granted) {
@@ -25,15 +25,27 @@ export default function Profile({ setCurrentIsProfile, currentUser, currentUsern
             return;
         }
 
-        let result = await ImagePicker.launchImageLibraryAsync({
+        const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ['images'],
             allowsEditing: true,
             aspect: [1, 1],
-            quality: 1,
+            quality: 1
         });
 
         if (!result.canceled) {
-            setImage(result.assets[0].uri);
+            try {
+                const uri = await saveProfilePicture(result.assets[0].uri, user.uid);
+
+                await updateDoc(doc(db, "users", user.uid), {
+                    imageUri: uri
+                });
+
+                setImage(uri);
+
+            } catch (error) {
+                console.error("Error saving profile picture:", error);
+                Alert.alert("Error", "Unable to save profile picture.");
+            }
         }
     };
 
@@ -47,6 +59,7 @@ export default function Profile({ setCurrentIsProfile, currentUser, currentUsern
                 username: username,
                 createdAt: new Date(),
                 visitedCountries: [],
+                imageUri: null,
             });
             setUser(user);
             setCurrentUsername(username);
@@ -122,9 +135,9 @@ export default function Profile({ setCurrentIsProfile, currentUser, currentUsern
             try {
                 const userDoc = await getDoc(doc(db, "users", currentUser.uid));
 
-
                 if (userDoc.exists()) {
                     setCurrentUsername(userDoc.data().username);
+                    setImage(userDoc.data().imageUri || null);
                 }
             } catch (error) {
                 console.error("Error fetching user profile:", error);
@@ -215,7 +228,7 @@ export default function Profile({ setCurrentIsProfile, currentUser, currentUsern
     return (
         <View style={styles.container}>
             {profileLoading ? (
-                <ActivityIndicator size="large" color="#0000ff" />
+                <ActivityIndicator size="large" color={MAIN_COLOR} />
             ) : (
                 <View>
                     <Pressable style={styles.imagePressable} onPress={() => pickImage()}>

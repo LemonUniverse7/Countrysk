@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Text, Image, StyleSheet, View, ScrollView, Pressable, Alert } from "react-native";
+import { Text, Image, View, ScrollView, Pressable, Alert, ActivityIndicator } from "react-native";
 import PressableContent from "./PressableContent";
 import CountryMap from "./CountryMap";
 import { addVisited, removeVisited, getVisited } from "../storage/visited";
@@ -9,7 +9,7 @@ export default function DetailsCountry({ country }) {
   const code = country.codes.alpha_2;
 
   const [isVisited, setIsVisited] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [isCheckingVisited, setIsCheckingVisited] = useState(true);
 
   // au loading check si country dans visited
   useEffect(() => {
@@ -21,6 +21,8 @@ export default function DetailsCountry({ country }) {
         setIsVisited(list.includes(code));
       } catch (error) {
         console.log("Erreur vérification visité :", error);
+      } finally {
+        setIsCheckingVisited(false);
       }
     };
 
@@ -39,21 +41,29 @@ export default function DetailsCountry({ country }) {
   const languages = country.languages?.map((l) => l.name).filter(Boolean) ?? [];
   const continents = country.continents?.join(", ") ?? "";
 
- const handleToggle = async () => {
-  try {
-    if (isVisited) {
-      await removeVisited(code);
-      Alert.alert("Tampon effacé", `On rembobine : ${name} n'a jamais eu lieu `);
-    } else {
-      await addVisited(code);
-      Alert.alert("Ça, c'est fait !!!", `${name} est tamponné ! Quel sera le prochain ?`);
+  const handleToggle = async () => {
+    try {
+      if (isVisited) {
+        await removeVisited(code);
+        Alert.alert("Tampon effacé", `On rembobine : ${name} n'a jamais eu lieu `);
+      } else {
+        await addVisited(code);
+        Alert.alert("Ça, c'est fait !!!", `${name} est tamponné ! Quel sera le prochain ?`);
+      }
+      setIsVisited(!isVisited);
+    } catch (error) {
+      console.log("Erreur mise à jour visité :", error);
+      Alert.alert("Erreur", "Impossible de mettre à jour ce pays.");
     }
-    setIsVisited(!isVisited);
-  } catch (error) {
-    console.log("Erreur mise à jour visité :", error);
-    Alert.alert("Erreur", "Impossible de mettre à jour ce pays.");
+  };
+
+  if (!country || isCheckingVisited) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={MAIN_COLOR} />
+      </View>
+    );
   }
-};
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
@@ -226,4 +236,11 @@ const styles = {
     borderRadius: 10,
     overflow: "hidden",
   },
+
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: "#faf6ee",
+    justifyContent: "center",
+    alignItems: "center",
+  }
 };
