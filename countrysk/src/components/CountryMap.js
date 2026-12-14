@@ -1,4 +1,4 @@
-import { View, StyleSheet } from "react-native";
+import { View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 
 export default function CountryMap({ country }) {
@@ -27,7 +27,7 @@ export default function CountryMap({ country }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = {
   box: {
     width: "100%",
     height: 300,
@@ -37,4 +37,4 @@ const styles = StyleSheet.create({
   map: {
     flex: 1,
   },
-});
+};

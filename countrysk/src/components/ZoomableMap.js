@@ -1,6 +1,4 @@
-import { useState } from 'react';
-import { View, StyleSheet, Text, TextInput } from 'react-native';
-import Slider from '@react-native-community/slider';
+import { View } from 'react-native';
 
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
@@ -8,17 +6,22 @@ import Animated from 'react-native-reanimated';
 import { WorldMap } from 'react-native-simple-worldmap';
 import useMapGestures from '../hooks/useMapGestures';
 
-export default function ZoomableMap({zoom}) {
-
+export default function ZoomableMap({ zoom, country, setCountry }) {
     const { pan, animatedStyle } = useMapGestures(zoom);
 
     return (
         <View style={styles.container}>
-
             <GestureDetector gesture={pan}>
                 <View style={styles.viewport}>
                     <Animated.View style={[styles.map, animatedStyle]}>
-                        <WorldMap color="blue" isSelectable={true} />
+                        <WorldMap
+                            color="#029ed7"
+                            isSelectable={true}
+                            selectedColor="#029ed7"
+                            onCountryPress={(countryCode) => {
+                                setCountry(countryCode);
+                            }}
+                        />
                     </Animated.View>
                 </View>
             </GestureDetector>
@@ -26,7 +29,7 @@ export default function ZoomableMap({zoom}) {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = {
     container: {
         flex: 1,
     },
@@ -43,4 +46,4 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-});
+};

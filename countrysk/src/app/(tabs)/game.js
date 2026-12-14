@@ -1,11 +1,24 @@
-import { View, TextInput, StyleSheet, Text } from "react-native";
+import { View, TextInput, Text } from "react-native";
 import Slider from "@react-native-community/slider";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "expo-router";
 import ZoomableMap from "../../components/ZoomableMap";
 
 export default function Game() {
+  const router = useRouter();
   const [zoom, setZoom] = useState(1);
   const [search, setSearch] = useState("");
+  const [country, setCountry] = useState(null);
+
+  useEffect(() => {
+    if (country) {
+      router.push({
+        pathname: "/country/[country]",
+        params: { country },
+      });
+    }
+  }, [country]);
+
 
   return (
     <View style={styles.container}>
@@ -17,7 +30,7 @@ export default function Game() {
         onChangeText={setSearch}
       />
 
-      <ZoomableMap zoom={zoom} search={search} />
+      <ZoomableMap zoom={zoom} search={search} country={country} setCountry={setCountry} />
 
       <View style={styles.sliderContainer}>
         <Text>{zoom}x</Text>
@@ -33,7 +46,7 @@ export default function Game() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
     flex: 1,
     justifyContent: "space-between",
@@ -52,4 +65,4 @@ const styles = StyleSheet.create({
     marginVertical: 20,
     paddingHorizontal: 20,
   },
-});
+};

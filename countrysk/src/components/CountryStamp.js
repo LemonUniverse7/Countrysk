@@ -1,4 +1,4 @@
-import { Pressable, Text, Image, StyleSheet } from "react-native";
+import { Pressable, Text, Image } from "react-native";
 import { useRouter } from "expo-router";
 
 export default function CountryStamp({ country }) {
@@ -22,7 +22,7 @@ export default function CountryStamp({ country }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = {
   stamp: {
     flex: 1,
     borderWidth: 3,
@@ -51,4 +51,4 @@ const styles = StyleSheet.create({
     marginTop: 2,
     textAlign: "center",
   },
-});
+};

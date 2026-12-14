@@ -13,6 +13,5 @@ export async function fetchCountryByCode(code) {
   }
 
   const data = await response.json();
-  console.log(data);
   return data;
 }
