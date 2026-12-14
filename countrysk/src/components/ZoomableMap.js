@@ -40,6 +40,10 @@ const styles = {
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: "#747371",
+        borderRadius: 12,
+        marginVertical: 12,
     },
     map: {
         width: '100%',
