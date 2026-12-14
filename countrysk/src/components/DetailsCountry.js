@@ -1,7 +1,31 @@
-import { Text, Image, StyleSheet, View, ScrollView } from "react-native";
+import { useEffect, useState } from "react";
+import { Text, Image, StyleSheet, View, ScrollView, Pressable, Alert } from "react-native";
+import PressableContent from "./PressableContent";
 import CountryMap from "./CountryMap";
+import { addVisited, removeVisited, getVisited } from "../storage/visited";
 
 export default function DetailsCountry({ country }) {
+  const code = country.codes.alpha_2;
+
+  const [isVisited, setIsVisited] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  // au loading check si country dans visited
+  useEffect(() => {
+    if (!code) return;
+
+    const checkVisited = async () => {
+      try {
+        const list = await getVisited();
+        setIsVisited(list.includes(code));
+      } catch (error) {
+        console.log("Erreur vérification visité :", error);
+      }
+    };
+
+    checkVisited();
+  }, [code]);
+
   if (!country) return null;
 
   const name = country.names?.common;
@@ -13,6 +37,22 @@ export default function DetailsCountry({ country }) {
 
   const languages = country.languages?.map((l) => l.name).filter(Boolean) ?? [];
   const continents = country.continents?.join(", ") ?? "";
+
+ const handleToggle = async () => {
+  try {
+    if (isVisited) {
+      await removeVisited(code);
+      Alert.alert("Tampon effacé", `On rembobine : ${name} n'a jamais eu lieu `);
+    } else {
+      await addVisited(code);
+      Alert.alert("Ça, c'est fait !!!", `${name} est tamponné ! Quel sera le prochain ?`);
+    }
+    setIsVisited(!isVisited);
+  } catch (error) {
+    console.log("Erreur mise à jour visité :", error);
+    Alert.alert("Erreur", "Impossible de mettre à jour ce pays.");
+  }
+};
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
@@ -32,7 +72,9 @@ export default function DetailsCountry({ country }) {
         {typeof population === "number" && (
           <View style={styles.row}>
             <Text style={styles.label}>Population</Text>
-            <Text style={styles.value}>{population.toLocaleString("fr-FR")}</Text>
+            <Text style={styles.value}>
+              {population.toLocaleString("fr-FR")}
+            </Text>
           </View>
         )}
 
@@ -70,6 +112,17 @@ export default function DetailsCountry({ country }) {
           <Text style={styles.description}>{description}</Text>
         </View>
       )}
+
+      <Pressable onPress={handleToggle}>
+        <PressableContent
+          title={
+            isVisited
+              ? "Retirer de mes pays visités"
+              : "Ajouter à mes pays visités"
+          }
+          category={isVisited ? "secondary" : "main"}
+        />
+      </Pressable>
 
       <View style={styles.map}>
         <CountryMap country={country} />

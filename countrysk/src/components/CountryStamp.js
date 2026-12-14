@@ -14,7 +14,7 @@ export default function CountryStamp({ country }) {
       <Image
         source={{ uri: country.flag.url_png }}
         style={styles.flag}
-        resizeMode="contain"
+        resizeMode="cover"
       />
       <Text style={styles.name}>{country.names.common.toUpperCase()}</Text>
       {capital && <Text style={styles.detail}>{capital}</Text>}
@@ -25,30 +25,35 @@ export default function CountryStamp({ country }) {
 const styles = StyleSheet.create({
   stamp: {
     flex: 1,
+    maxWidth: "50%",
     borderWidth: 3,
     borderStyle: "dashed",
     borderColor: "#b22222",
     borderRadius: 10,
+    backgroundColor: "rgba(255, 255, 255, 0.4)",
     padding: 16,
     margin: 12,
     alignItems: "center",
     transform: [{ rotate: "-3deg" }],
   },
   flag: {
-    width: 120,
-    height: 80,
+    width: 110,
+    height: 70,
+    borderRadius: 8,
     marginBottom: 8,
   },
   name: {
-    fontSize: 18,
-    fontWeight: "bold",
+    fontSize: 20,
+    fontWeight: "800",
     color: "#b22222",
+    letterSpacing: 1.5,
     textAlign: "center",
   },
   detail: {
-    fontSize: 14,
+    fontSize: 12,
     color: "#b22222",
-    marginTop: 2,
+    opacity: 0.65,
+    marginTop: 5,
     textAlign: "center",
   },
 });
