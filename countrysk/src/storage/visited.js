@@ -16,6 +16,7 @@ async function saveLocal(list) {
   await AsyncStorage.setItem("visited", JSON.stringify(list));
 }
 
+
 // ---------- bdd ----------
 
 async function getRemote(user) {
@@ -103,4 +104,8 @@ export async function removeVisited(code) {
   }
 
   return true;
+}
+
+export async function clearVisited() {
+    await AsyncStorage.removeItem("visited");
 }

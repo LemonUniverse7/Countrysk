@@ -7,6 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import PressableContent from "./PressableContent";
 import { MAIN_COLOR } from "../../assets/styleConst";
 import { saveProfilePicture } from "../storage/profilePicture";
+import { clearVisited } from "../storage/visited";
 
 export default function Profile({ setCurrentIsProfile, currentUser, currentUsername, setCurrentUsername, image, setImage }) {
     const [email, setEmail] = useState("");
@@ -100,6 +101,7 @@ export default function Profile({ setCurrentIsProfile, currentUser, currentUsern
             {
                 text: 'Sign Out', onPress: async () => {
                     try {
+                        await clearVisited();
                         await signOut(auth).then(() => {
                             setUser(null);
                             setEmail("");
