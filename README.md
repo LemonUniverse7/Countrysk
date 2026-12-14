@@ -147,8 +147,8 @@ Les informations des pays sont récupérées depuis une API externe, puis mises 
 
 Projet réalisé dans le cadre de la formation **ISEN3 – Développement Mobile**.
 
-- Raphaël Ambrosino
-- BONNIER
+- AMBROSINO Raphaël
+- BONNIER Théo
 
 ## 📄 Licence
 
