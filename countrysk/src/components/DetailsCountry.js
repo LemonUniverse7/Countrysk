@@ -225,4 +225,4 @@ const styles = {
     borderRadius: 10,
     overflow: "hidden",
   },
-});
+};

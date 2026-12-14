@@ -195,4 +195,4 @@ const styles = {
     color: "#888",
     fontSize: 16,
   },
-});
+};
