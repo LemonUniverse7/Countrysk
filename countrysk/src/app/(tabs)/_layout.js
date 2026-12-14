@@ -9,8 +9,8 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={{ tabBarActiveTintColor: "#b22222" }}>
       <Tabs.Screen
-        name="game"
-        options={{ title: "Game", tabBarIcon: icon("game-controller") }}
+        name="map"
+        options={{ title: "Map", tabBarIcon: icon("game-controller") }}
       />
       <Tabs.Screen
         name="passport"

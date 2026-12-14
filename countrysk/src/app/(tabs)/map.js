@@ -4,17 +4,21 @@ import { useState, useEffect } from "react";
 import { useRouter } from "expo-router";
 import ZoomableMap from "../../components/ZoomableMap";
 
-export default function Game() {
+export default function Map() {
   const router = useRouter();
+  
   const [zoom, setZoom] = useState(1);
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState(null);
 
   useEffect(() => {
     if (country) {
+
+      const selectedCountry = country;
+      setCountry(null); // Reset the country state to null after navigation because otherwise we can't go back to the same country right after
       router.push({
         pathname: "/country/[country]",
-        params: { country },
+        params: { country: selectedCountry },
       });
     }
   }, [country]);
