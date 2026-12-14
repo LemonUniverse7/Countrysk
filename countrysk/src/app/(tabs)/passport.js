@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   FlatList,
   ActivityIndicator,
@@ -8,6 +8,7 @@ import {
   Pressable,
   Image,
 } from "react-native";
+import { useFocusEffect } from "expo-router";
 
 import CountryStamp from "../../components/CountryStamp";
 import { auth } from "../../../firebaseConfig";
@@ -15,37 +16,48 @@ import { onAuthStateChanged } from "firebase/auth";
 import Profile from "../../components/Profile";
 import PressableContent from "../../components/PressableContent";
 import { getCountry } from "../../storage/countryCache";
+import { getVisited } from "../../storage/visited";
 
-const VISITED = ["TW", "FR", "AT", "BE", "KR"];
 export default function Passport() {
   const [countries, setCountries] = useState([]);
+  const [visited, setVisited] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentIsProfile, setCurrentIsProfile] = useState(false);
   const [user, setUser] = useState(null);
   const [username, setUsername] = useState("");
   const [image, setImage] = useState(null);
 
-  useEffect(() => {
-    const loadCountries = async () => {
-      const list = [];
-
-      for (const code of VISITED) {
+  useFocusEffect(
+    useCallback(() => {
+      const loadCountries = async () => {
         try {
-          const country = await getCountry(code);
-          if (country) {
-            list.push(country);
+          const codes = await getVisited();
+          setVisited(codes);
+
+          const list = [];
+
+          for (const code of codes) {
+            try {
+              const country = await getCountry(code);
+              if (country) {
+                list.push(country);
+              }
+            } catch (error) {
+              console.log("Erreur pour", code, error);
+            }
           }
+
+          setCountries(list);
         } catch (error) {
-          console.log("Erreur pour", code, error);
+          console.log("Erreur chargement pays", error);
+        } finally {
+          setLoading(false);
         }
-      }
+      };
 
-      setCountries(list);
-      setLoading(false);
-    };
-
-    loadCountries();
-  }, []);
+      loadCountries();
+    }, [user]),
+  );
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
@@ -103,13 +115,18 @@ export default function Passport() {
         </Pressable>
       )}
       {username != "" ? <Text style={styles.loginText}>{username}</Text> : null}
-      <Text style={styles.counter}>{VISITED.length} / 195 pays visités</Text>
+      <Text style={styles.counter}>{visited.length} / 195 pays visités</Text>
 
       <FlatList
         data={countries}
         keyExtractor={(item) => item.uuid}
         renderItem={({ item }) => <CountryStamp country={item} />}
         numColumns={2}
+        contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <Text style={styles.empty}>Aucun pays visité pour le moment</Text>
+        }
       />
     </View>
   );
@@ -123,22 +140,32 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
+    backgroundColor: "#F5F0E6",
+    paddingHorizontal: 8,
   },
   title: {
     fontSize: 28,
     fontWeight: "bold",
     textAlign: "center",
     letterSpacing: 4,
-    marginVertical: 20,
+    marginTop: 24,
+    marginBottom: 24,
   },
   counter: {
-    textAlign: "center",
-    fontSize: 16,
+    alignSelf: "center",
+    backgroundColor: "#f0e3e3",
     color: "#b22222",
-    marginBottom: 10,
+    borderRadius: 999,
+    paddingVertical: 5,
+    paddingHorizontal: 20,
+    marginBottom: 20,
+  },
+  list: {
+    paddingBottom: 32,
   },
   profileContainer: {
     alignSelf: "center",
+    marginBottom: 4,
     padding: 4,
     borderRadius: 60,
     borderWidth: 2,
@@ -150,7 +177,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 4,
   },
-
   image: {
     width: 90,
     height: 90,
@@ -160,7 +186,14 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 18,
     color: "#b22222",
-    marginBottom: 10,
+    marginTop: 12,
+    marginBottom: 4,
     fontWeight: "bold",
+  },
+  empty: {
+    textAlign: "center",
+    marginTop: 40,
+    color: "#888",
+    fontSize: 16,
   },
 });
