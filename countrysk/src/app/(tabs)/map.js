@@ -1,4 +1,4 @@
-import { View, TextInput, Text, FlatList, Pressable } from "react-native";
+import { View, TextInput, Text, FlatList, Pressable, Alert } from "react-native";
 import Slider from "@react-native-community/slider";
 import { useState, useEffect } from "react";
 import { useRouter } from "expo-router";
@@ -94,7 +94,14 @@ export default function Map() {
               renderItem={({ item }) => (
                 <Pressable
                   style={styles.countryItem}
-                  onPress={() => selectCountry(item.codes.alpha_2)}
+                  onPress={() => {
+                    if (item.codes.alpha_2) {
+                      selectCountry(item.codes.alpha_2);
+                    }
+                    else {
+                      Alert.alert("Country code is missing for:", item.names.common);
+                    }
+                  }}
                 >
                   <Text style={styles.flag}>{item.flag.emoji}</Text>
                   <Text style={styles.countryName}>{item.names.common}</Text>
