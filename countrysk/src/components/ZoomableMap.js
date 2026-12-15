@@ -36,7 +36,7 @@ const styles = {
     },
     viewport: {
         flex: 1,
-        width: '100%',
+        width: '98%',
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
@@ -44,6 +44,7 @@ const styles = {
         borderColor: "#747371",
         borderRadius: 12,
         marginVertical: 12,
+        marginLeft: 4,
     },
     map: {
         width: '100%',
