@@ -235,6 +235,7 @@ const styles = {
   map: {
     borderRadius: 10,
     overflow: "hidden",
+    marginBottom: 24,
   },
 
   loadingContainer: {
